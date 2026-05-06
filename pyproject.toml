@@ -1,0 +1,15 @@
+[project]
+name = "memory-locomo"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "agentarts-sdk>=0.1.0",
+    "openai",
+    "nltk",
+    "numpy",
+    "pandas",
+    "tqdm",
+    "python-dotenv",
+]
