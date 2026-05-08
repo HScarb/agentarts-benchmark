@@ -12,14 +12,6 @@ Borrowed from https://github.com/WujiangXu/AgenticMemory/blob/main/utils.py
 
 from typing import Dict
 from nltk.translate.bleu_score import sentence_bleu, SmoothingFunction
-import nltk
-
-# Download required NLTK data
-try:
-    nltk.download('punkt', quiet=True)
-    nltk.download('punkt_tab', quiet=True)
-except Exception as e:
-    print(f"Error downloading NLTK data: {e}")
 
 
 def simple_tokenize(text: str) -> list:
@@ -30,8 +22,8 @@ def simple_tokenize(text: str) -> list:
 
 def calculate_bleu_scores(prediction: str, reference: str) -> Dict[str, float]:
     """Calculate BLEU scores with different n-gram settings."""
-    pred_tokens = nltk.word_tokenize(prediction.lower())
-    ref_tokens = [nltk.word_tokenize(reference.lower())]
+    pred_tokens = simple_tokenize(prediction)
+    ref_tokens = [simple_tokenize(reference)]
 
     weights_list = [(1, 0, 0, 0), (0.5, 0.5, 0, 0), (0.33, 0.33, 0.33, 0), (0.25, 0.25, 0.25, 0.25)]
     smooth = SmoothingFunction().method1

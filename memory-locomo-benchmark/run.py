@@ -114,8 +114,8 @@ def cmd_clean(args: argparse.Namespace) -> None:
             while True:
                 resp = client.list_memories(
                     space_id,
-                    limit=100,
-                    offset=0,  # Always 0 — deletion shifts offsets
+                    limit=20,
+                    offset=0,
                     filters=MemoryListFilter(session_id=sid),
                 )
                 if not resp.items:

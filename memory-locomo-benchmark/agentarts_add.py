@@ -9,7 +9,7 @@ import json
 import logging
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -26,6 +26,7 @@ logger = logging.getLogger(__name__)
 
 BATCH_SIZE = 100
 SESSION_MAP_FILE = "session_map.json"
+MIN_TIMESTAMP_MS = 1735689600000  # 2025-01-01 00:00:00 UTC
 
 
 class AgentArtsAdd:
@@ -121,7 +122,7 @@ class AgentArtsAdd:
                 chats, speaker_b, speaker_a, timestamp_str
             )
 
-            segment_ts_ms = self._parse_timestamp_ms(timestamp_str)
+            segment_ts_ms = None  # API rejects historical timestamps; rely on message content
 
             self._write_messages_in_batches(
                 session_id=session_a.id,
@@ -262,22 +263,33 @@ class AgentArtsAdd:
 
     @staticmethod
     def _parse_timestamp_ms(timestamp_str: str) -> int | None:
-        """Parse a date string like '2023-05-07' into epoch milliseconds.
+        """Parse a LOCOMO date string into epoch milliseconds.
+
+        Handles formats like '1:56 pm on 8 May, 2023' and '2023-05-07'.
 
         Args:
-            timestamp_str: Date string in '%Y-%m-%d' format.
+            timestamp_str: Date/time string from the LOCOMO dataset.
 
         Returns:
             Milliseconds since epoch, or None if parsing fails.
         """
         if not timestamp_str:
             return None
-        try:
-            dt = datetime.strptime(timestamp_str, "%Y-%m-%d")
-            return int(dt.timestamp() * 1000)
-        except ValueError:
-            logger.warning("Failed to parse timestamp: %s", timestamp_str)
-            return None
+
+        formats = [
+            "%I:%M %p on %d %B, %Y",   # "1:56 pm on 8 May, 2023"
+            "%I:%M %p on %d %B %Y",    # "1:56 pm on 8 May 2023"
+            "%Y-%m-%d",                 # "2023-05-07"
+        ]
+        for fmt in formats:
+            try:
+                dt = datetime.strptime(timestamp_str, fmt)
+                return int(dt.timestamp() * 1000)
+            except ValueError:
+                continue
+
+        logger.warning("Failed to parse timestamp: %s", timestamp_str)
+        return None
 
     @staticmethod
     def _collect_session_ids(

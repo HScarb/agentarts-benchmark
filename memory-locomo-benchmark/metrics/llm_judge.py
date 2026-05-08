@@ -61,8 +61,16 @@ def evaluate_llm_judge(question: str, gold_answer: str, generated_answer: str) -
                 response_format={"type": "json_object"},
                 temperature=0.0,
             )
-            label = json.loads(response.choices[0].message.content)["label"]
-            return 1 if label == "CORRECT" else 0
+            content = response.choices[0].message.content
+            try:
+                parsed = json.loads(content)
+                if isinstance(parsed, dict):
+                    label = parsed.get("label", "")
+                else:
+                    label = str(parsed)
+            except (json.JSONDecodeError, TypeError):
+                label = content
+            return 1 if "CORRECT" in label.upper() and "WRONG" not in label.upper() else 0
         except Exception:
             if attempt < MAX_RETRIES - 1:
                 time.sleep(2 ** attempt)

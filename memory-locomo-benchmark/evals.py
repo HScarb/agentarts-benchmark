@@ -65,7 +65,7 @@ def main():
 
     args = parser.parse_args()
 
-    with open(args.input_file, "r") as f:
+    with open(args.input_file, "r", encoding="utf-8") as f:
         data = json.load(f)
 
     results = defaultdict(list)
@@ -88,7 +88,7 @@ def main():
                     results[k].extend(items)
 
             # Save results to JSON file
-            with open(args.output_file, "w") as f:
+            with open(args.output_file, "w", encoding="utf-8") as f:
                 json.dump(results, f, indent=4)
 
     print(f"Results saved to {args.output_file}")
